@@ -1,7 +1,7 @@
 <div class="min-h-[calc(100vh-4rem)] bg-base-200/40 py-6 sm:py-10 px-4 sm:px-6 lg:px-8">
   <div class="max-w-7xl mx-auto space-y-6 sm:space-y-8">
 
-    <!-- Header & Resumen Métrico (Mobile First) -->
+    <!-- Header & Resumen -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-6 border-b border-base-200">
       <div>
         <div
@@ -59,7 +59,7 @@
     @if (error()) {
     <div class="alert alert-error shadow-lg p-4 rounded-xl flex-col sm:flex-row items-start sm:items-center gap-3">
       <div class="flex items-center gap-3 w-full sm:w-auto">
-        <svg lucideAlertTriangle class="w-5 h-5 shrink-0"></svg>
+        <svg lucideTriangleExclamationPoint class="w-5 h-5 shrink-0"></svg>
         <div>
           <h3 class="font-bold text-sm sm:text-base">No se pudieron cargar las categorías</h3>
           <div class="text-xs opacity-90">{{ error() }}</div>
