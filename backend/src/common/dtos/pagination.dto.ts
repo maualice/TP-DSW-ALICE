@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsOptional, IsPositive, IsUUID, Min } from 'class-validator';
+import { IsOptional, IsPositive, Min } from 'class-validator';
 
 export class PaginationDto {
   @ApiProperty({
@@ -22,13 +22,4 @@ export class PaginationDto {
   @Min(0)
   @Type(() => Number)
   offset?: number;
-
-  @ApiProperty({
-    description: 'Filter products by category UUID',
-    example: 'cd533345-f1f3-48c9-a62e-7dc2da50c8f8',
-    required: false,
-  })
-  @IsOptional()
-  @IsUUID()
-  categoryId?: string;
 }

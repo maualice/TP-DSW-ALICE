@@ -14,13 +14,13 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { PaginationDto } from '../common/dtos/pagination.dto';
+import { FilterProductsDto } from './dto/filter-products.dto';
 import { Product } from './entities';
 
 @ApiTags('Products')
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+  constructor(private readonly productsService: ProductsService) { }
 
   @Post()
   // TODO: Proteger con @Auth(ValidRoles.admin) y asociar @GetUser() user: User en AuthModule
@@ -37,11 +37,12 @@ export class ProductsController {
 
   @Get()
   @ApiOperation({
-    summary: 'Listar productos con paginación y filtro por categoría',
+    summary:
+      'Listar productos con paginación, búsqueda por texto, marcas, precios y ordenamiento',
   })
   @ApiResponse({ status: 200, description: 'Listado de productos' })
-  findAll(@Query() paginationDto: PaginationDto) {
-    return this.productsService.findAll(paginationDto);
+  findAll(@Query() filterProductsDto: FilterProductsDto) {
+    return this.productsService.findAll(filterProductsDto);
   }
 
   @Get(':term')

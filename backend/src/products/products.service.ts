@@ -12,7 +12,7 @@ import { isUUID } from 'class-validator';
 
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
-import { PaginationDto } from '../common/dtos/pagination.dto';
+import { FilterProductsDto, ProductSortBy } from './dto/filter-products.dto';
 import { Product, ProductImage } from './entities';
 import { Category } from '../categories/entities/category.entity';
 import { MeasurementUnit } from './enums/measurement-unit.enum';
@@ -37,7 +37,7 @@ export class ProductsService {
     private readonly categoryRepository: Repository<Category>,
 
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async create(createProductDto: CreateProductDto) {
     const { images = [], categoryId, ...productDetails } = createProductDto;
@@ -95,20 +95,75 @@ export class ProductsService {
     );
   }
 
-  async findAll(paginationDto: PaginationDto) {
-    const { limit = 10, offset = 0, categoryId } = paginationDto;
+  async findAll(filterProductsDto: FilterProductsDto) {
+    const {
+      limit = 10,
+      offset = 0,
+      categoryId,
+      search,
+      brand,
+      minPrice,
+      maxPrice,
+      sort,
+    } = filterProductsDto;
 
-    const where = categoryId ? { category: { id: categoryId } } : {};
+    const queryBuilder = this.productRepository
+      .createQueryBuilder('product')
+      .leftJoinAndSelect('product.images', 'images')
+      .leftJoinAndSelect('product.category', 'category');
 
-    const [products, totalProducts] = await this.productRepository.findAndCount(
-      {
-        take: limit,
-        skip: offset,
-        where,
-        relations: { images: true, category: true },
-        order: { title: 'ASC' },
-      },
-    );
+    if (categoryId) {
+      queryBuilder.andWhere('category.id = :categoryId', { categoryId });
+    }
+
+    if (search) {
+      const sanitizedSearch = search.trim().toLowerCase();
+      queryBuilder.andWhere(
+        '(LOWER(product.title) LIKE :search OR LOWER(product.brand) LIKE :search OR :term = ANY(product.tags))',
+        {
+          search: `%${sanitizedSearch}%`,
+          term: sanitizedSearch,
+        },
+      );
+    }
+
+    if (brand) {
+      queryBuilder.andWhere('LOWER(product.brand) = LOWER(:brand)', {
+        brand: brand.trim(),
+      });
+    }
+
+    if (minPrice !== undefined) {
+      queryBuilder.andWhere('product.price >= :minPrice', { minPrice });
+    }
+
+    if (maxPrice !== undefined) {
+      queryBuilder.andWhere('product.price <= :maxPrice', { maxPrice });
+    }
+
+    switch (sort) {
+      case ProductSortBy.PRICE_ASC:
+        queryBuilder.orderBy('product.price', 'ASC');
+        break;
+      case ProductSortBy.PRICE_DESC:
+        queryBuilder.orderBy('product.price', 'DESC');
+        break;
+      case ProductSortBy.TITLE_DESC:
+        queryBuilder.orderBy('product.title', 'DESC');
+        break;
+      case ProductSortBy.NEWEST:
+        queryBuilder.orderBy('product.createdAt', 'DESC');
+        break;
+      case ProductSortBy.TITLE_ASC:
+      default:
+        queryBuilder.orderBy('product.title', 'ASC');
+        break;
+    }
+
+    const [products, totalProducts] = await queryBuilder
+      .take(limit)
+      .skip(offset)
+      .getManyAndCount();
 
     return {
       count: totalProducts,
