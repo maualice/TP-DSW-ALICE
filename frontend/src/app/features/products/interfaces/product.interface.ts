@@ -54,12 +54,39 @@ export interface ProductsResponse {
 }
 
 /**
- * Parámetros de consulta (Query Params) soportados por el backend
+ * Criterios de ordenamiento (1:1 con FilterProductsDto / ProductSortBy)
+ */
+export enum ProductSortBy {
+  PRICE_ASC = 'price_asc',
+  PRICE_DESC = 'price_desc',
+  TITLE_ASC = 'title_asc',
+  TITLE_DESC = 'title_desc',
+  NEWEST = 'newest',
+}
+
+/**
+ * Etiquetas en español para el selector de ordenamiento
+ */
+export const PRODUCT_SORT_LABELS: Record<ProductSortBy, string> = {
+  [ProductSortBy.TITLE_ASC]: 'Nombre: A a Z',
+  [ProductSortBy.TITLE_DESC]: 'Nombre: Z a A',
+  [ProductSortBy.PRICE_ASC]: 'Precio: Menor a Mayor',
+  [ProductSortBy.PRICE_DESC]: 'Precio: Mayor a Menor',
+  [ProductSortBy.NEWEST]: 'Más recientes',
+};
+
+/**
+ * Parámetros de consulta (Query Params) soportados por el backend (1:1 con FilterProductsDto)
  */
 export interface ProductFilterParams {
   limit?: number;
   offset?: number;
-  categoryId?: string;
+  categoryId?: string | null;
+  search?: string;
+  brand?: string | null;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  sort?: ProductSortBy;
 }
 
 /**
