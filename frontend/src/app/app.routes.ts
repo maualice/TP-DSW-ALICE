@@ -14,6 +14,13 @@ export const routes: Routes = [
       ).then((m) => m.ProductsListComponent),
   },
   {
+    path: 'products/:term',
+    loadComponent: () =>
+      import(
+        './features/products/pages/product-detail/product-detail.component'
+      ).then((m) => m.ProductDetailComponent),
+  },
+  {
     path: 'categories',
     loadComponent: () =>
       import(
