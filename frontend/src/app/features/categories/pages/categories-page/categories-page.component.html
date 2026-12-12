@@ -32,7 +32,7 @@
       </div>
     </div>
 
-    <!-- Barra de Búsqueda y Filtros (text-base en móvil para evitar zoom en iOS) -->
+    <!-- Barra de Búsqueda y Filtros -->
     <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-stretch sm:items-center justify-between">
       <div class="relative w-full sm:max-w-md">
         <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 z-10">
@@ -59,7 +59,7 @@
     @if (error()) {
     <div class="alert alert-error shadow-lg p-4 rounded-xl flex-col sm:flex-row items-start sm:items-center gap-3">
       <div class="flex items-center gap-3 w-full sm:w-auto">
-        <svg lucideAlertTriangle class="w-5 h-5 shrink-0"></svg>
+        <svg lucideTriangleExclamationPoint class="w-5 h-5 shrink-0"></svg>
         <div>
           <h3 class="font-bold text-sm sm:text-base">No se pudieron cargar las categorías</h3>
           <div class="text-xs opacity-90">{{ error() }}</div>

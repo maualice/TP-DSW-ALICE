@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideWrench, LucideLayers, LucideMenu, LucideX } from '@lucide/angular';
+import { LucideWrench, LucideLayers, LucideMenu, LucideX, LucideBoxes } from '@lucide/angular';
 
 @Component({
   selector: 'app-navbar',
@@ -10,6 +10,7 @@ import { LucideWrench, LucideLayers, LucideMenu, LucideX } from '@lucide/angular
     RouterLinkActive,
     LucideWrench,
     LucideLayers,
+    LucideBoxes,
     LucideMenu,
     LucideX,
   ],

@@ -1,0 +1,247 @@
+<div class="min-h-screen bg-base-200/50 py-6 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto space-y-6">
+
+        <!-- Navegación Superior / Volver al Catálogo -->
+        <nav aria-label="Navegación de producto" class="flex items-center justify-between">
+            <button type="button" (click)="goBack()"
+                class="group btn btn-ghost btn-sm min-h-11 px-3 gap-2 text-base-content/80 hover:text-base-content rounded-lg font-medium transition-colors">
+                <svg lucideArrowLeft
+                    class="w-4 h-4 shrink-0 group-hover:-translate-x-1 transition-transform duration-700"></svg>
+                <span>Volver al catálogo</span>
+            </button>
+        </nav>
+
+        <!-- Estado de Carga (Skeleton) -->
+        @if (isLoading()) {
+        <div class="bg-base-100 rounded-2xl border border-base-200 shadow-sm p-4 sm:p-8 animate-pulse">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
+                <!-- Skeleton Galería -->
+                <div class="space-y-3">
+                    <div class="w-full h-72 sm:h-96 bg-base-300 rounded-xl"></div>
+                    <div class="flex gap-2">
+                        <div class="w-16 h-16 bg-base-300 rounded-lg"></div>
+                        <div class="w-16 h-16 bg-base-300 rounded-lg"></div>
+                        <div class="w-16 h-16 bg-base-300 rounded-lg"></div>
+                    </div>
+                </div>
+                <!-- Skeleton Información -->
+                <div class="space-y-4">
+                    <div class="flex gap-2">
+                        <div class="h-5 w-24 bg-base-300 rounded-full"></div>
+                        <div class="h-5 w-20 bg-base-300 rounded-full"></div>
+                    </div>
+                    <div class="h-8 bg-base-300 rounded w-3/4"></div>
+                    <div class="h-4 bg-base-300 rounded w-32"></div>
+                    <div class="h-10 bg-base-300 rounded w-48 mt-4"></div>
+                    <div class="h-8 bg-base-300 rounded w-56"></div>
+                    <div class="space-y-2 pt-4">
+                        <div class="h-4 bg-base-300 rounded w-full"></div>
+                        <div class="h-4 bg-base-300 rounded w-5/6"></div>
+                        <div class="h-4 bg-base-300 rounded w-2/3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        }
+
+        <!-- Estado de Error (404 / Red) -->
+        @if (error(); as errMessage) {
+        <div role="alert"
+            class="bg-base-100 rounded-2xl border border-rose-500/30 p-8 sm:p-12 text-center space-y-4 max-w-lg mx-auto shadow-sm">
+            <div
+                class="w-14 h-14 rounded-full bg-rose-500/10 flex items-center justify-center mx-auto text-rose-600 dark:text-rose-400">
+                <svg lucideTriangleExclamationPoint class="w-7 h-7"></svg>
+            </div>
+            <div class="space-y-1">
+                <h1 class="text-lg font-bold">No pudimos cargar el producto</h1>
+                <p class="text-sm text-base-content/70">{{ errMessage }}</p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <button type="button" (click)="retry()"
+                    class="btn btn-outline border-base-300 min-h-11 px-5 gap-2 rounded-lg w-full sm:w-auto">
+                    <svg lucideRefreshCw class="w-4 h-4"></svg>
+                    <span>Reintentar</span>
+                </button>
+                <a routerLink="/products"
+                    class="btn btn-warning min-h-11 px-5 gap-2 rounded-lg font-semibold w-full sm:w-auto">
+                    <svg lucideArrowLeft class="w-4 h-4"></svg>
+                    <span>Ir al catálogo</span>
+                </a>
+            </div>
+        </div>
+        }
+
+        <!-- Ficha Técnica Completa del Producto -->
+        @if (!isLoading() && !error() && product(); as item) {
+        <article class="bg-base-100 rounded-2xl border border-base-200 shadow-sm overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 p-4 sm:p-8">
+
+                <!-- Columna Izquierda: Galería de Imágenes -->
+                <section class="space-y-3" aria-label="Galería de imágenes del producto">
+                    <div
+                        class="relative w-full h-72 sm:h-96 rounded-xl overflow-hidden flex items-center justify-center">
+                        @if (activeImageUrl(); as imgUrl) {
+                        @if (!brokenImageUrls().has(imgUrl)) {
+                        <img [src]="imgUrl" [alt]="item.title" (error)="onImageError(imgUrl)"
+                            class="max-w-full max-h-full object-contain rounded-xl" />
+                        } @else {
+                        <div
+                            class="w-full h-full rounded-xl bg-base-200/50 border border-base-200 flex flex-col items-center justify-center text-base-content/40 p-6 text-center">
+                            <svg lucidePackage class="w-16 h-16 mb-2 opacity-60"></svg>
+                            <span class="text-sm font-medium">Foto ilustrativa no disponible</span>
+                        </div>
+                        }
+                        } @else {
+                        <div
+                            class="w-full h-full rounded-xl bg-base-200/50 border border-base-200 flex flex-col items-center justify-center text-base-content/40 p-6 text-center">
+                            <svg lucidePackage class="w-16 h-16 mb-2 opacity-60"></svg>
+                            <span class="text-sm font-medium">Foto ilustrativa no disponible</span>
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Tira de Miniaturas -->
+                    @if (item.images && item.images.length > 1) {
+                    <div class="flex gap-2.5 overflow-x-auto p-1.5">
+                        @for (img of item.images; track img; let i = $index) {
+                        <button type="button" (click)="selectImage(i)"
+                            [class]="selectedImageIndex() === i
+                ? 'w-16 h-16 shrink-0 rounded-lg border-2 border-amber-500 overflow-hidden bg-base-200/40 p-0.5 transition-all duration-200 scale-105 shadow-sm'
+                : 'w-16 h-16 shrink-0 rounded-lg border border-base-300 overflow-hidden bg-base-200/40 p-0.5 opacity-70 hover:opacity-100 hover:scale-105 transition-all duration-200'"
+                            [attr.aria-label]="'Ver imagen ' + (i + 1) + ' de ' + item.title">
+                            @if (!brokenImageUrls().has(img)) {
+                            <img [src]="img" [alt]="item.title + ' miniatura ' + (i + 1)" (error)="onImageError(img)"
+                                class="w-full h-full object-cover rounded" />
+                            } @else {
+                            <div class="w-full h-full flex items-center justify-center text-base-content/30">
+                                <svg lucidePackage class="w-6 h-6"></svg>
+                            </div>
+                            }
+                        </button>
+                        }
+                    </div>
+                    }
+                </section>
+
+                <!-- Columna Derecha: Información Comercial y Técnica -->
+                <section class="flex flex-col justify-between space-y-6">
+                    <div class="space-y-4">
+
+                        <!-- Badges de Categoría y Marca -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                <svg lucideLayers class="w-3.5 h-3.5"></svg>
+                                <span>{{ item.category.name }}</span>
+                            </span>
+                            @if (item.brand) {
+                            <span
+                                class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-base-200 text-base-content/80">
+                                {{ item.brand }}
+                            </span>
+                            }
+                        </div>
+
+                        <!-- Título y SKU -->
+                        <div class="space-y-1">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                                {{ item.title }}
+                            </h1>
+                            <p class="text-xs font-mono text-base-content/50">
+                                SKU: {{ item.sku }}
+                            </p>
+                        </div>
+
+                        <!-- Precio y Unidad -->
+                        <div class="pt-3 border-t border-base-200 flex items-baseline gap-2">
+                            <span class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                                {{ item.price | currency:'ARS':'symbol-narrow':'1.2-2' }}
+                            </span>
+                            <span class="text-sm font-medium text-base-content/60">
+                                por {{ getUnitLabel(item.unit) }}
+                            </span>
+                        </div>
+
+                        <!-- Indicador de Stock -->
+                        <div>
+                            @if (item.stock === 0) {
+                            <div
+                                class="inline-flex items-center gap-2 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-3 py-1.5 rounded-lg">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                <span>Sin stock disponible</span>
+                            </div>
+                            } @else if (item.stock <= item.minStock) { <div
+                                class="inline-flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-lg">
+                                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                                <span>¡Últimas {{ item.stock }} {{ getUnitLabel(item.unit) }} disponibles!</span>
+                        </div>
+                        } @else {
+                        <div
+                            class="inline-flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-lg">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span>{{ item.stock }} {{ getUnitLabel(item.unit) }} disponibles</span>
+                        </div>
+                        }
+                    </div>
+
+                    <!-- Descripción Completa -->
+                    @if (item.description) {
+                    <div class="pt-3 border-t border-base-200 space-y-1.5">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-base-content/60">
+                            Descripción
+                        </h2>
+                        <p class="text-sm text-base-content/80 leading-relaxed whitespace-pre-line">
+                            {{ item.description }}
+                        </p>
+                    </div>
+                    }
+
+                    <!-- Especificaciones Técnicas (JSONB Dinámico) -->
+                    @if (specificationEntries().length > 0) {
+                    <div class="pt-3 border-t border-base-200 space-y-2">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-base-content/60">
+                            Especificaciones Técnicas
+                        </h2>
+                        <div class="overflow-hidden rounded-xl border border-base-200">
+                            <table class="table table-sm w-full">
+                                <tbody>
+                                    @for (spec of specificationEntries(); track spec[0]) {
+                                    <tr
+                                        class="border-b border-base-200 last:border-b-0 odd:bg-base-200/30 hover:bg-base-200/70 transition-colors">
+                                        <th scope="row"
+                                            class="text-xs font-semibold text-base-content/70 capitalize w-1/2 py-2.5 px-3">
+                                            {{ formatSpecKey(spec[0]) }}
+                                        </th>
+                                        <td class="text-xs font-medium py-2.5 px-3">
+                                            {{ spec[1] }}
+                                        </td>
+                                    </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    }
+
+                    <!-- Etiquetas (Tags) -->
+                    @if (item.tags && item.tags.length > 0) {
+                    <div class="pt-3 border-t border-base-200 flex flex-wrap items-center gap-1.5">
+                        <svg lucideTag class="w-3.5 h-3.5 text-base-content/40 mr-1"></svg>
+                        @for (tag of item.tags; track tag) {
+                        <span
+                            class="badge badge-sm bg-base-200 text-base-content/70 border-0 hover:bg-amber-500/15 hover:text-amber-700 dark:hover:text-amber-300 transition-colors">
+                            {{ tag }}
+                        </span>
+                        }
+                    </div>
+                    }
+
+            </div>
+            </section>
+
+    </div>
+    </article>
+    }
+
+</div>
+</div>

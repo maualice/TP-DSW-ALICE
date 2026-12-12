@@ -6,7 +6,7 @@ import {
   LucideRefreshCw,
   LucideFolderTree,
   LucideArrowRight,
-  LucideAlertTriangle,
+  LucideTriangleExclamationPoint,
   LucideLayers,
   LucideTag,
 } from '@lucide/angular';
@@ -23,7 +23,7 @@ import { Category } from '../../interfaces/category.interface';
     LucideRefreshCw,
     LucideFolderTree,
     LucideArrowRight,
-    LucideAlertTriangle,
+    LucideTriangleExclamationPoint,
     LucideLayers,
     LucideTag,
   ],
